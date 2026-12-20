@@ -15,9 +15,11 @@ const isGoogleConfigured = Boolean(
 );
 
 export const { handlers, auth, signIn, signOut } = NextAuth({
+  trustHost: true,
   session: { strategy: "jwt" },
   pages: {
     signIn: "/",
+    error: "/",
   },
   providers: [
     Credentials({
@@ -105,49 +107,54 @@ export const { handlers, auth, signIn, signOut } = NextAuth({
         return false;
       }
 
-      const existing = await prisma.user.findUnique({
-        where: { googleSub },
-        select: { id: true },
-      });
-
-      if (!existing) {
-        const byEmail = await prisma.user.findUnique({
-          where: { email },
+      try {
+        const existing = await prisma.user.findUnique({
+          where: { googleSub },
           select: { id: true },
         });
 
-        if (byEmail) {
-          await prisma.user.update({
-            where: { id: byEmail.id },
-            data: {
-              googleSub,
-              name: user.name?.trim() || email,
-              avatarUrl: user.image ?? null,
-            },
+        if (!existing) {
+          const byEmail = await prisma.user.findUnique({
+            where: { email },
+            select: { id: true },
           });
+
+          if (byEmail) {
+            await prisma.user.update({
+              where: { id: byEmail.id },
+              data: {
+                googleSub,
+                name: user.name?.trim() || email,
+                avatarUrl: user.image ?? null,
+              },
+            });
+          } else {
+            await prisma.user.create({
+              data: {
+                googleSub,
+                email,
+                name: user.name?.trim() || email,
+                avatarUrl: user.image ?? null,
+                role: "USER",
+              },
+            });
+          }
         } else {
-          await prisma.user.create({
+          await prisma.user.update({
+            where: { id: existing.id },
             data: {
-              googleSub,
               email,
               name: user.name?.trim() || email,
               avatarUrl: user.image ?? null,
-              role: "USER",
             },
           });
         }
-      } else {
-        await prisma.user.update({
-          where: { id: existing.id },
-          data: {
-            email,
-            name: user.name?.trim() || email,
-            avatarUrl: user.image ?? null,
-          },
-        });
-      }
 
-      return true;
+        return true;
+      } catch (err) {
+        console.error("[auth][signIn] Error al guardar usuario en DB:", err);
+        return false;
+      }
     },
 
     async jwt({ token, account, profile, user }) {
