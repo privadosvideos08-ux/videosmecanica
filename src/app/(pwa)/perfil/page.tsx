@@ -9,7 +9,7 @@ export const dynamic = "force-dynamic";
 export default async function PerfilPage() {
   const session = await auth();
   if (!session?.user?.id) {
-    redirect("/login");
+    redirect("/");
   }
 
   const user = await prisma.user.findUnique({
@@ -24,7 +24,7 @@ export default async function PerfilPage() {
   });
 
   if (!user) {
-    redirect("/login");
+    redirect("/");
   }
 
   return (
@@ -61,7 +61,7 @@ export default async function PerfilPage() {
       <form
         action={async () => {
           "use server";
-          await signOut({ redirectTo: "/login" });
+          await signOut({ redirectTo: "/" });
         }}
       >
         <button

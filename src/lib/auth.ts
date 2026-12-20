@@ -17,7 +17,7 @@ const isGoogleConfigured = Boolean(
 export const { handlers, auth, signIn, signOut } = NextAuth({
   session: { strategy: "jwt" },
   pages: {
-    signIn: "/login",
+    signIn: "/",
   },
   providers: [
     Credentials({
