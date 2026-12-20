@@ -2,10 +2,12 @@
 // IMPORTANTE: No intercepta /admin/* ni /api/* y nunca almacena en caché
 // videos privados ni respuestas de permisos.
 
-const CACHE_NAME = "videos-privados-shell-v1";
+const CACHE_NAME = "videos-privados-shell-v2";
 const STATIC_ASSETS = [
   "/icons/icon-192.png",
   "/icons/icon-512.png",
+  "/icons/icon-192-maskable.png",
+  "/icons/icon-512-maskable.png",
   "/icons/apple-touch-icon.png",
 ];
 

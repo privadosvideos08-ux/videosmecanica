@@ -72,6 +72,7 @@ export function PwaInstallProvider({
   const [isInstalled, setIsInstalled] = useState(false);
   const [isIos, setIsIos] = useState(false);
   const [isInAppBrowser, setIsInAppBrowser] = useState(false);
+  const [isBrave, setIsBrave] = useState(false);
   const [deferredPrompt, setDeferredPrompt] =
     useState<BeforeInstallPromptEvent | null>(null);
   const [showGuide, setShowGuide] = useState(false);
@@ -80,6 +81,16 @@ export function PwaInstallProvider({
     setIsInstalled(detectStandalone());
     setIsIos(detectIos());
     setIsInAppBrowser(detectInAppBrowser());
+
+    const nav = window.navigator as Navigator & {
+      brave?: { isBrave?: () => Promise<boolean> };
+    };
+    if (nav.brave?.isBrave) {
+      nav.brave
+        .isBrave()
+        .then((res) => setIsBrave(Boolean(res)))
+        .catch(() => setIsBrave(false));
+    }
 
     const mql = window.matchMedia?.("(display-mode: standalone)");
     const handleDisplayChange = () => {
@@ -235,26 +246,37 @@ export function PwaInstallProvider({
                 </li>
               </ol>
             ) : (
-              <ol className="mt-5 space-y-3 text-[13.5px] text-slate-700">
-                <li className="flex items-center gap-3 rounded-2xl bg-[#f4f8fd] p-3">
-                  <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-xl bg-[#0b5ed7] text-white">
-                    <MoreVertical className="h-4 w-4" />
-                  </span>
-                  <span>
-                    Toca el menú <strong>⋮</strong> de tu navegador (arriba a la
-                    derecha).
-                  </span>
-                </li>
-                <li className="flex items-center gap-3 rounded-2xl bg-[#f4f8fd] p-3">
-                  <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-xl bg-[#10b981] text-white">
-                    <Download className="h-4 w-4" />
-                  </span>
-                  <span>
-                    Elige <strong>Instalar app</strong> o{" "}
-                    <strong>Agregar a la pantalla principal</strong>.
-                  </span>
-                </li>
-              </ol>
+              <div className="mt-5 space-y-3">
+                <ol className="space-y-3 text-[13.5px] text-slate-700">
+                  <li className="flex items-center gap-3 rounded-2xl bg-[#f4f8fd] p-3">
+                    <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-xl bg-[#0b5ed7] text-white">
+                      <MoreVertical className="h-4 w-4" />
+                    </span>
+                    <span>
+                      Toca el menú <strong>⋮</strong> de tu navegador (arriba a la
+                      derecha).
+                    </span>
+                  </li>
+                  <li className="flex items-center gap-3 rounded-2xl bg-[#f4f8fd] p-3">
+                    <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-xl bg-[#10b981] text-white">
+                      <Download className="h-4 w-4" />
+                    </span>
+                    <span>
+                      Elige <strong>Instalar app</strong> o{" "}
+                      <strong>Agregar a la pantalla principal</strong>.
+                    </span>
+                  </li>
+                </ol>
+
+                {isBrave ? (
+                  <p className="rounded-xl border border-amber-200 bg-amber-50 px-3.5 py-2.5 text-[12px] leading-relaxed text-amber-900">
+                    Estás en <strong>Brave</strong>. En Android, Brave suele
+                    crear un acceso directo con el ícono del navegador. Para
+                    instalarla como <strong>app completa sin insignia</strong>,
+                    ábrela en <strong>Google Chrome</strong>.
+                  </p>
+                ) : null}
+              </div>
             )}
 
             <button
