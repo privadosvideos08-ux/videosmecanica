@@ -10,6 +10,7 @@ import {
   Home,
   LogOut,
   Menu,
+  Settings,
   ShieldCheck,
   User,
   Users,
@@ -30,6 +31,7 @@ const NAV_ITEMS = [
   { href: "/admin/usuarios", label: "Usuarios", Icon: Users },
   { href: "/admin/videos", label: "Videos", Icon: Film },
   { href: "/admin/permisos", label: "Permisos", Icon: ShieldCheck },
+  { href: "/admin/configuracion", label: "Configuración", Icon: Settings },
 ];
 
 export function AdminShell({
@@ -50,7 +52,7 @@ export function AdminShell({
   }
 
   return (
-    <div className="relative flex min-h-screen w-full overflow-x-hidden bg-gradient-to-br from-white via-[#fbfcfe] to-[#f1f5fb]">
+    <div className="relative flex min-h-screen w-full overflow-x-clip bg-gradient-to-br from-white via-[#fbfcfe] to-[#f1f5fb]">
       {/* Overlay móvil */}
       {sidebarOpen ? (
         <div
@@ -62,7 +64,7 @@ export function AdminShell({
 
       {/* Barra lateral super premium — base obsidiana 100% opaca */}
       <aside
-        className={`fixed inset-y-0 left-0 z-40 flex w-[280px] shrink-0 flex-col overflow-hidden border-r border-[#d4a243]/25 bg-[#020814] text-white shadow-[10px_0_40px_rgba(2,8,20,0.3)] transition-transform duration-200 lg:static lg:translate-x-0 ${
+        className={`fixed inset-y-0 left-0 z-40 flex h-screen w-[280px] shrink-0 flex-col overflow-hidden border-r border-[#d4a243]/25 bg-[#020814] text-white shadow-[10px_0_40px_rgba(2,8,20,0.3)] transition-transform duration-200 lg:translate-x-0 ${
           sidebarOpen ? "translate-x-0" : "-translate-x-full"
         }`}
       >
@@ -110,7 +112,7 @@ export function AdminShell({
         </svg>
 
         {/* Encabezado de marca con emblema */}
-        <div className="relative z-10 flex items-center justify-between px-5 pb-7 pt-10">
+        <div className="relative z-10 flex shrink-0 items-center justify-between px-5 pb-5 pt-8">
           <div className="flex items-center gap-3.5">
             <div className="relative flex h-11 w-11 shrink-0 items-center justify-center rounded-xl border border-[#f5d073]/55 bg-gradient-to-br from-[#0e2648] to-[#051021] shadow-[0_0_24px_rgba(232,180,78,0.28),inset_0_1px_0_rgba(255,244,200,0.3)]">
               <Film className="h-5 w-5 text-[#f6d378]" strokeWidth={2} />
@@ -139,16 +141,16 @@ export function AdminShell({
         </div>
 
         {/* Separador dorado sutil bajo marca */}
-        <div className="relative z-10 mx-5 mb-5 h-[1px] bg-gradient-to-r from-[#f3ca68]/40 via-white/15 to-transparent" />
+        <div className="relative z-10 mx-5 mb-4 h-[1px] shrink-0 bg-gradient-to-r from-[#f3ca68]/40 via-white/15 to-transparent" />
 
         {/* Etiqueta de sección */}
-        <p className="relative z-10 mb-2.5 px-6 text-[10px] font-semibold uppercase tracking-[0.22em] text-slate-400/90">
+        <p className="relative z-10 mb-2 shrink-0 px-6 text-[10px] font-semibold uppercase tracking-[0.22em] text-slate-400/90">
           Menú principal
         </p>
 
         {/* Navegación principal con profundidad táctil */}
         <nav
-          className="relative z-10 flex-1 space-y-2 px-4"
+          className="relative z-10 min-h-0 flex-1 space-y-1.5 overflow-y-auto px-4 pb-2"
           aria-label="Menú administrativo"
         >
           {NAV_ITEMS.map(({ href, label, Icon }) => {
@@ -160,7 +162,7 @@ export function AdminShell({
                 key={href}
                 href={href}
                 onClick={() => setSidebarOpen(false)}
-                className={`group flex h-[50px] items-center justify-between rounded-xl px-3 text-[14.5px] transition-all duration-200 ${
+                className={`group flex h-[44px] items-center justify-between rounded-xl px-3 text-[14px] transition-all duration-200 ${
                   active
                     ? "border border-[#fce29a]/65 bg-gradient-to-r from-[#e5aa35] via-[#d39522] to-[#a96e10] font-semibold text-white shadow-[0_10px_28px_rgba(218,160,44,0.32),inset_0_1px_0_rgba(255,248,214,0.65)]"
                     : "border border-transparent font-medium text-slate-200/90 hover:border-white/10 hover:bg-white/[0.06] hover:text-white"
@@ -198,7 +200,7 @@ export function AdminShell({
         </nav>
 
         {/* Bloque inferior con tarjeta de perfil cristal oscuro */}
-        <div className="relative z-10 mt-auto space-y-3 px-4 pb-[68px]">
+        <div className="relative z-10 mt-auto shrink-0 space-y-2.5 px-4 pb-[58px] pt-2">
           <div
             className="mx-1 mb-1 h-[1px] bg-gradient-to-r from-transparent via-sky-400/35 to-transparent"
             aria-hidden="true"
@@ -262,8 +264,8 @@ export function AdminShell({
         </svg>
       </aside>
 
-      {/* Área principal */}
-      <div className="relative flex min-w-0 flex-1 flex-col overflow-hidden">
+      {/* Área principal (desplazada 280px en escritorio por sidebar fixed) */}
+      <div className="relative flex min-w-0 flex-1 flex-col overflow-x-clip lg:pl-[280px]">
         {/* Ondas decorativas sutiles en la esquina inferior derecha */}
         <svg
           viewBox="0 0 1200 220"

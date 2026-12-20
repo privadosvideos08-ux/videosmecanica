@@ -292,7 +292,7 @@ export function RequestsManager({
                       </p>
                     </td>
                     <td className="px-4 py-3.5">
-                      <p className="font-medium text-slate-900">
+                      <p className="font-medium text-slate-900 first-letter:uppercase">
                         {req.video.title}
                       </p>
                     </td>

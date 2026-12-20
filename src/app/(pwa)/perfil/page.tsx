@@ -11,6 +11,7 @@ import { auth, signOut } from "@/lib/auth";
 import { prisma } from "@/lib/prisma";
 import { WhatsappProfileForm } from "@/components/pwa/WhatsappProfileForm";
 import { InstallAppButton } from "@/components/pwa/InstallAppButton";
+import { UserAvatar } from "@/components/ui/UserAvatar";
 
 export const dynamic = "force-dynamic";
 
@@ -42,8 +43,6 @@ export default async function PerfilPage() {
     redirect("/");
   }
 
-  const initial = (user.name || user.email || "U").slice(0, 1).toUpperCase();
-
   return (
     <div className="space-y-4">
       <Link
@@ -67,18 +66,14 @@ export default async function PerfilPage() {
 
         <div className="relative z-10 flex items-center gap-4">
           <div className="relative h-16 w-16 shrink-0 rounded-full bg-white p-0.5 ring-2 ring-[#f3ca68]/70 shadow-lg">
-            {user.avatarUrl ? (
-              // eslint-disable-next-line @next/next/no-img-element
-              <img
+            <div className="h-full w-full overflow-hidden rounded-full bg-gradient-to-br from-[#0d3a7a] to-[#04193a] text-white">
+              <UserAvatar
                 src={user.avatarUrl}
                 alt={user.name}
-                className="h-full w-full rounded-full object-cover"
+                className="h-full w-full"
+                iconClassName="h-7 w-7 text-white"
               />
-            ) : (
-              <div className="flex h-full w-full items-center justify-center rounded-full bg-gradient-to-br from-[#0d3a7a] to-[#04193a] text-xl font-bold text-white">
-                {initial}
-              </div>
-            )}
+            </div>
             <span
               className="absolute bottom-0.5 right-0.5 h-3.5 w-3.5 rounded-full bg-[#10b981] ring-2 ring-[#06295e]"
               aria-hidden="true"

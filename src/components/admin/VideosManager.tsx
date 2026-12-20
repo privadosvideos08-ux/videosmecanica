@@ -282,7 +282,7 @@ export function VideosManager({
           <button
             type="button"
             onClick={openCreate}
-            className="inline-flex h-10 items-center gap-2 rounded-xl bg-blue-600 px-4 text-xs font-semibold text-white hover:bg-blue-700"
+            className="inline-flex h-10 items-center gap-2 rounded-xl bg-gradient-to-r from-[#041d46] to-[#083e87] px-4 text-xs font-semibold text-white shadow-sm transition hover:brightness-110"
           >
             <Plus className="h-4 w-4" />
             Nuevo video
@@ -438,7 +438,7 @@ export function VideosManager({
             <button
               type="submit"
               disabled={saving}
-              className="rounded-xl bg-blue-600 px-5 py-2.5 text-sm font-semibold text-white hover:bg-blue-700 disabled:opacity-60"
+              className="rounded-xl bg-gradient-to-r from-[#041d46] to-[#083e87] px-5 py-2.5 text-sm font-semibold text-white shadow-sm transition hover:brightness-110 disabled:opacity-60"
             >
               {saving
                 ? "Guardando..."
@@ -475,9 +475,11 @@ export function VideosManager({
               {paginatedVideos.map((video) => (
                 <tr key={video.id} className="align-top hover:bg-slate-50/70">
                   <td className="px-4 py-3.5">
-                    <p className="font-semibold text-slate-900">{video.title}</p>
+                    <p className="font-semibold text-slate-900 first-letter:uppercase">
+                      {video.title}
+                    </p>
                     {video.description ? (
-                      <p className="mt-0.5 line-clamp-1 text-xs text-slate-500">
+                      <p className="mt-0.5 line-clamp-1 text-xs text-slate-500 first-letter:uppercase">
                         {video.description}
                       </p>
                     ) : null}

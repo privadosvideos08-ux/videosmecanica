@@ -4,6 +4,7 @@ import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { ChevronDown, LayoutGrid, LogOut, User } from "lucide-react";
 import { InstallAppButton } from "./InstallAppButton";
+import { UserAvatar } from "@/components/ui/UserAvatar";
 
 interface PwaChromeProps {
   user: {
@@ -55,12 +56,10 @@ export function PwaChrome({ user, signOutAction, children }: PwaChromeProps) {
     };
   }, []);
 
-  const initial = (user.name || user.email || "U").slice(0, 1).toUpperCase();
-
   return (
     <div className="min-h-screen bg-[#f4f8fd] pb-10">
       {/* Header superior premium azul noche con curva y acento dorado fino */}
-      <header className="relative bg-gradient-to-r from-[#020d22] via-[#042152] to-[#063274] pb-9 pt-4 text-white shadow-[0_10px_28px_rgba(3,18,45,0.22)]">
+      <header className="relative bg-gradient-to-r from-[#020d22] via-[#042152] to-[#063274] pb-9 pt-4 text-white">
         <div className="pointer-events-none absolute inset-0 overflow-hidden" aria-hidden="true">
           <div className="absolute -right-12 -top-12 h-36 w-36 rounded-full bg-sky-400/15 blur-2xl" />
           <div className="absolute -left-10 bottom-0 h-28 w-28 rounded-full bg-blue-500/15 blur-2xl" />
@@ -94,19 +93,17 @@ export function PwaChrome({ user, signOutAction, children }: PwaChromeProps) {
               aria-label="Abrir menú de perfil"
               className="flex items-center gap-1.5 rounded-full border border-white/20 bg-white/[0.08] p-1 pr-2 text-white backdrop-blur-sm transition hover:border-white/35 hover:bg-white/[0.14]"
             >
-              <span className="relative flex h-9 w-9 shrink-0 items-center justify-center overflow-hidden rounded-full bg-white text-[13px] font-bold text-[#041d46] ring-2 ring-[#f3ca68]/50">
-                {user.avatarUrl ? (
-                  // eslint-disable-next-line @next/next/no-img-element
-                  <img
+              <span className="relative h-9 w-9 shrink-0">
+                <span className="flex h-full w-full items-center justify-center overflow-hidden rounded-full bg-white text-[#041d46] ring-2 ring-[#f3ca68]/50">
+                  <UserAvatar
                     src={user.avatarUrl}
                     alt={user.name}
-                    className="h-full w-full object-cover"
+                    className="h-full w-full"
+                    iconClassName="h-[18px] w-[18px] text-[#041d46]"
                   />
-                ) : (
-                  initial
-                )}
+                </span>
                 <span
-                  className="absolute bottom-0 right-0 h-2.5 w-2.5 rounded-full bg-[#10b981] ring-2 ring-[#042152]"
+                  className="absolute -bottom-0.5 -right-0.5 h-3 w-3 rounded-full bg-[#10b981] ring-2 ring-[#042152]"
                   aria-hidden="true"
                 />
               </span>
@@ -173,10 +170,10 @@ export function PwaChrome({ user, signOutAction, children }: PwaChromeProps) {
           </div>
         </div>
 
-        {/* Curva inferior con filo dorado metálico sutil */}
+        {/* Curva inferior limpia hacia el fondo #f4f8fd sin corte ni franja blanca */}
         <svg
           viewBox="0 0 420 36"
-          className="pointer-events-none absolute inset-x-0 bottom-0 h-[30px] w-full"
+          className="pointer-events-none absolute inset-x-0 -bottom-[1px] h-[30px] w-full"
           preserveAspectRatio="none"
           aria-hidden="true"
         >
@@ -189,14 +186,14 @@ export function PwaChrome({ user, signOutAction, children }: PwaChromeProps) {
             </linearGradient>
           </defs>
           <path
+            d="M0 24 Q130 6, 260 22 T420 14 L420 36 L0 36 Z"
+            fill="#f4f8fd"
+          />
+          <path
             d="M0 24 Q130 6, 260 22 T420 14"
             fill="none"
             stroke="url(#pwaHeaderGold)"
             strokeWidth="2.2"
-          />
-          <path
-            d="M0 26 Q130 8, 260 24 T420 16 L420 36 L0 36 Z"
-            fill="#f4f8fd"
           />
         </svg>
       </header>

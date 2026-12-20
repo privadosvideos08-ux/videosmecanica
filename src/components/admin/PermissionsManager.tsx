@@ -194,7 +194,7 @@ export function PermissionsManager({
                     <p className="text-xs text-slate-500">{perm.user.email}</p>
                   </td>
                   <td className="px-4 py-3.5 font-medium text-slate-900">
-                    {perm.video.title}
+                    <p className="first-letter:uppercase">{perm.video.title}</p>
                   </td>
                   <td className="px-4 py-3.5 text-xs text-slate-600">
                     {formatDate(perm.grantedAt)}
