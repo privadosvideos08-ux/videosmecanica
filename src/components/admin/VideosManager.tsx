@@ -8,9 +8,13 @@ import {
   EyeOff,
   Film,
   Plus,
+  Search,
   Trash2,
   X,
 } from "lucide-react";
+import { Pagination } from "./Pagination";
+
+const PAGE_SIZE = 10;
 
 export interface AdminVideoItem {
   id: string;
@@ -43,7 +47,30 @@ export function VideosManager({
   initialVideos: AdminVideoItem[];
 }) {
   const [videos, setVideos] = useState<AdminVideoItem[]>(initialVideos);
+  const [statusFilter, setStatusFilter] = useState<
+    "TODOS" | "PUBLICADOS" | "OCULTOS"
+  >("TODOS");
+  const [query, setQuery] = useState("");
+  const [page, setPage] = useState(1);
   const [showForm, setShowForm] = useState(false);
+
+  const normalizedQuery = query.trim().toLowerCase();
+  const visibleVideos = videos.filter((v) => {
+    if (statusFilter === "PUBLICADOS" && !v.isPublished) return false;
+    if (statusFilter === "OCULTOS" && v.isPublished) return false;
+    if (!normalizedQuery) return true;
+    return (
+      v.title.toLowerCase().includes(normalizedQuery) ||
+      v.description.toLowerCase().includes(normalizedQuery)
+    );
+  });
+
+  const totalPages = Math.max(1, Math.ceil(visibleVideos.length / PAGE_SIZE));
+  const safePage = Math.min(page, totalPages);
+  const paginatedVideos = visibleVideos.slice(
+    (safePage - 1) * PAGE_SIZE,
+    safePage * PAGE_SIZE
+  );
   const [editingId, setEditingId] = useState<string | null>(null);
   const [form, setForm] = useState(EMPTY_FORM);
   const [saving, setSaving] = useState(false);
@@ -203,17 +230,64 @@ export function VideosManager({
   return (
     <div className="space-y-5">
       <div className="flex flex-wrap items-center justify-between gap-3">
-        <p className="text-sm text-slate-600">
-          {videos.length} video(s) registrados en el catálogo.
-        </p>
-        <button
-          type="button"
-          onClick={openCreate}
-          className="inline-flex items-center gap-2 rounded-xl bg-blue-600 px-4 py-2.5 text-sm font-semibold text-white hover:bg-blue-700"
-        >
-          <Plus className="h-4 w-4" />
-          Nuevo video
-        </button>
+        <div className="flex flex-wrap items-center gap-2">
+          {(
+            [
+              { key: "TODOS", label: `Todos (${videos.length})` },
+              {
+                key: "PUBLICADOS",
+                label: `Publicados (${videos.filter((v) => v.isPublished).length})`,
+              },
+              {
+                key: "OCULTOS",
+                label: `Ocultos (${videos.filter((v) => !v.isPublished).length})`,
+              },
+            ] as const
+          ).map((tab) => (
+            <button
+              key={tab.key}
+              type="button"
+              onClick={() => {
+                setStatusFilter(tab.key);
+                setPage(1);
+              }}
+              className={`rounded-xl px-3.5 py-2 text-xs font-semibold transition ${
+                statusFilter === tab.key
+                  ? "bg-slate-900 text-white"
+                  : "border border-slate-200 bg-white text-slate-700 hover:bg-slate-50"
+              }`}
+            >
+              {tab.label}
+            </button>
+          ))}
+        </div>
+
+        <div className="flex w-full flex-wrap items-center gap-2 sm:w-auto">
+          <div className="relative flex-1 sm:w-64 sm:flex-none">
+            <Search
+              className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-400"
+              aria-hidden="true"
+            />
+            <input
+              type="search"
+              value={query}
+              onChange={(e) => {
+                setQuery(e.target.value);
+                setPage(1);
+              }}
+              placeholder="Buscar video..."
+              className="h-10 w-full rounded-xl border border-slate-200 bg-white pl-9 pr-3 text-xs text-slate-900 shadow-sm outline-none transition placeholder:text-slate-400 focus:border-blue-500 focus:ring-2 focus:ring-blue-100"
+            />
+          </div>
+          <button
+            type="button"
+            onClick={openCreate}
+            className="inline-flex h-10 items-center gap-2 rounded-xl bg-blue-600 px-4 text-xs font-semibold text-white hover:bg-blue-700"
+          >
+            <Plus className="h-4 w-4" />
+            Nuevo video
+          </button>
+        </div>
       </div>
 
       {error ? (
@@ -376,11 +450,13 @@ export function VideosManager({
         </form>
       ) : null}
 
-      {videos.length === 0 ? (
+      {visibleVideos.length === 0 ? (
         <div className="rounded-2xl border border-dashed border-slate-300 bg-white px-6 py-12 text-center">
           <Film className="mx-auto h-9 w-9 text-slate-400" />
           <p className="mt-3 text-sm font-medium text-slate-700">
-            Aún no has registrado videos.
+            {videos.length === 0
+              ? "Aún no has registrado videos."
+              : "No hay videos que coincidan con tu búsqueda o filtro."}
           </p>
         </div>
       ) : (
@@ -396,7 +472,7 @@ export function VideosManager({
               </tr>
             </thead>
             <tbody className="divide-y divide-slate-100">
-              {videos.map((video) => (
+              {paginatedVideos.map((video) => (
                 <tr key={video.id} className="align-top hover:bg-slate-50/70">
                   <td className="px-4 py-3.5">
                     <p className="font-semibold text-slate-900">{video.title}</p>
@@ -466,6 +542,13 @@ export function VideosManager({
           </table>
         </div>
       )}
+
+      <Pagination
+        page={safePage}
+        pageSize={PAGE_SIZE}
+        totalItems={visibleVideos.length}
+        onPageChange={setPage}
+      />
     </div>
   );
 }

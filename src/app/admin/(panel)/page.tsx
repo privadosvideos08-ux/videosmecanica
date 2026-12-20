@@ -5,19 +5,26 @@ import {
   Film,
   Info,
   ShieldCheck,
+  Users,
 } from "lucide-react";
 import { prisma } from "@/lib/prisma";
 
 export const dynamic = "force-dynamic";
 
 export default async function AdminDashboardPage() {
-  const [pendingCount, totalVideos, publishedVideos, activePermissions] =
-    await Promise.all([
-      prisma.accessRequest.count({ where: { status: "PENDIENTE" } }),
-      prisma.video.count(),
-      prisma.video.count({ where: { isPublished: true } }),
-      prisma.videoPermission.count({ where: { isActive: true } }),
-    ]);
+  const [
+    pendingCount,
+    totalUsers,
+    totalVideos,
+    publishedVideos,
+    activePermissions,
+  ] = await Promise.all([
+    prisma.accessRequest.count({ where: { status: "PENDIENTE" } }),
+    prisma.user.count({ where: { role: "USER" } }),
+    prisma.video.count(),
+    prisma.video.count({ where: { isPublished: true } }),
+    prisma.videoPermission.count({ where: { isActive: true } }),
+  ]);
 
   const cards = [
     {
@@ -28,6 +35,15 @@ export default async function AdminDashboardPage() {
       iconBg: "bg-[#fcf1d8]",
       iconColor: "text-[#cb921f]",
       bottomBar: "bg-gradient-to-r from-[#d49622] via-[#eab84f] to-[#c98b21]",
+    },
+    {
+      label: "Usuarios registrados",
+      value: String(totalUsers),
+      href: "/admin/usuarios",
+      Icon: Users,
+      iconBg: "bg-[#e8f1ff]",
+      iconColor: "text-[#2563eb]",
+      bottomBar: "bg-gradient-to-r from-[#1d4ed8] via-[#3b82f6] to-[#2563eb]",
     },
     {
       label: "Videos publicados",
@@ -72,7 +88,7 @@ export default async function AdminDashboardPage() {
       </div>
 
       {/* Tarjetas KPI */}
-      <div className="grid gap-5 md:grid-cols-3">
+      <div className="grid gap-5 md:grid-cols-2 xl:grid-cols-4">
         {cards.map(({ label, value, href, Icon, iconBg, iconColor, bottomBar }) => (
           <Link
             key={label}

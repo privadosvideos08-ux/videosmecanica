@@ -7,6 +7,7 @@ import {
   Clock,
   ExternalLink,
   MessageCircle,
+  Search,
   XCircle,
 } from "lucide-react";
 import {
@@ -14,6 +15,9 @@ import {
   buildPendingRequestWaMessage,
   buildWaMeUrl,
 } from "@/lib/whatsapp-links";
+import { Pagination } from "./Pagination";
+
+const PAGE_SIZE = 10;
 
 export type RequestStatus = "PENDIENTE" | "APROBADA" | "RECHAZADA";
 
@@ -79,13 +83,28 @@ export function RequestsManager({
 }: RequestsManagerProps) {
   const [requests, setRequests] = useState<AdminRequestItem[]>(initialRequests);
   const [filter, setFilter] = useState<"TODAS" | RequestStatus>(initialFilter);
+  const [query, setQuery] = useState("");
+  const [page, setPage] = useState(1);
   const [busyId, setBusyId] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
 
-  const visible =
-    filter === "TODAS"
-      ? requests
-      : requests.filter((r) => r.status === filter);
+  const normalizedQuery = query.trim().toLowerCase();
+  const visible = requests.filter((r) => {
+    if (filter !== "TODAS" && r.status !== filter) return false;
+    if (!normalizedQuery) return true;
+    return (
+      r.user.name.toLowerCase().includes(normalizedQuery) ||
+      r.user.email.toLowerCase().includes(normalizedQuery) ||
+      (r.user.whatsappNumber ?? "").toLowerCase().includes(normalizedQuery) ||
+      r.video.title.toLowerCase().includes(normalizedQuery)
+    );
+  });
+  const totalPages = Math.max(1, Math.ceil(visible.length / PAGE_SIZE));
+  const safePage = Math.min(page, totalPages);
+  const paginated = visible.slice(
+    (safePage - 1) * PAGE_SIZE,
+    safePage * PAGE_SIZE
+  );
 
   async function handleAction(id: string, action: "approve" | "reject") {
     setBusyId(id);
@@ -164,21 +183,43 @@ export function RequestsManager({
 
   return (
     <div className="space-y-4">
-      <div className="flex flex-wrap gap-2">
-        {tabs.map((tab) => (
-          <button
-            key={tab.key}
-            type="button"
-            onClick={() => setFilter(tab.key)}
-            className={`rounded-xl px-3.5 py-2 text-xs font-semibold transition ${
-              filter === tab.key
-                ? "bg-slate-900 text-white"
-                : "border border-slate-200 bg-white text-slate-700 hover:bg-slate-50"
-            }`}
-          >
-            {tab.label}
-          </button>
-        ))}
+      <div className="flex flex-wrap items-center justify-between gap-3">
+        <div className="flex flex-wrap gap-2">
+          {tabs.map((tab) => (
+            <button
+              key={tab.key}
+              type="button"
+              onClick={() => {
+                setFilter(tab.key);
+                setPage(1);
+              }}
+              className={`rounded-xl px-3.5 py-2 text-xs font-semibold transition ${
+                filter === tab.key
+                  ? "bg-slate-900 text-white"
+                  : "border border-slate-200 bg-white text-slate-700 hover:bg-slate-50"
+              }`}
+            >
+              {tab.label}
+            </button>
+          ))}
+        </div>
+
+        <div className="relative w-full max-w-xs">
+          <Search
+            className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-400"
+            aria-hidden="true"
+          />
+          <input
+            type="search"
+            value={query}
+            onChange={(e) => {
+              setQuery(e.target.value);
+              setPage(1);
+            }}
+            placeholder="Buscar usuario, correo o video..."
+            className="h-10 w-full rounded-xl border border-slate-200 bg-white pl-9 pr-3 text-xs text-slate-900 shadow-sm outline-none transition placeholder:text-slate-400 focus:border-blue-500 focus:ring-2 focus:ring-blue-100"
+          />
+        </div>
       </div>
 
       {error ? (
@@ -205,7 +246,7 @@ export function RequestsManager({
               </tr>
             </thead>
             <tbody className="divide-y divide-slate-100">
-              {visible.map((req) => {
+              {paginated.map((req) => {
                 const badge = STATUS_BADGE[req.status];
                 const StatusIcon = badge.Icon;
 
@@ -349,6 +390,13 @@ export function RequestsManager({
           </table>
         </div>
       )}
+
+      <Pagination
+        page={safePage}
+        pageSize={PAGE_SIZE}
+        totalItems={visible.length}
+        onPageChange={setPage}
+      />
     </div>
   );
 }

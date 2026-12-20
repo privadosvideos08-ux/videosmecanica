@@ -2,7 +2,6 @@
 
 import { useState } from "react";
 import { useRouter } from "next/navigation";
-import { signIn } from "next-auth/react";
 import { AlertCircle, Eye, EyeOff, Lock, LogIn, Mail } from "lucide-react";
 
 export function AdminLoginForm() {
@@ -19,14 +18,21 @@ export function AdminLoginForm() {
     setError(null);
 
     try {
-      const result = await signIn("admin-credentials", {
-        email: email.trim().toLowerCase(),
-        password,
-        redirect: false,
+      const res = await fetch("/api/admin/auth/login", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          email: email.trim().toLowerCase(),
+          password,
+        }),
       });
 
-      if (!result || result.error) {
-        setError("Credenciales inválidas. Verifica tu correo y contraseña.");
+      if (!res.ok) {
+        const data = await res.json().catch(() => null);
+        setError(
+          data?.error ??
+            "Credenciales inválidas. Verifica tu correo y contraseña."
+        );
         return;
       }
 

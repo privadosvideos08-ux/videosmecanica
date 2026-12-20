@@ -18,6 +18,15 @@ export async function GET(
   const auth = await requireUser();
   if (!auth.ok) return auth.response;
 
+  // 1b. Bloqueo suave de apertura directa como documento para descargar
+  const secFetchDest = req.headers.get("sec-fetch-dest");
+  if (secFetchDest === "document") {
+    return NextResponse.json(
+      { error: "Reproducción permitida únicamente dentro de la plataforma." },
+      { status: 403 }
+    );
+  }
+
   // 2. Validación estricta del ID de video
   const { id } = await context.params;
   const parsedId = uuidSchema.safeParse(id);

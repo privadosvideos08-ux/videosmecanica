@@ -24,12 +24,27 @@ export async function POST(req: Request) {
   const parsed = createAccessRequestSchema.safeParse(body);
   if (!parsed.success) {
     return NextResponse.json(
-      { error: "Datos inválidos.", details: parsed.error.flatten() },
+      {
+        error: parsed.error.issues[0]?.message ?? "Datos inválidos.",
+        details: parsed.error.flatten(),
+      },
       { status: 400 }
     );
   }
 
   const { videoId, whatsappNumber } = parsed.data;
+
+  // Verificar que el usuario de la sesión siga existiendo en la base de datos actual
+  const dbUser = await prisma.user.findUnique({
+    where: { id: auth.user.id },
+    select: { id: true },
+  });
+  if (!dbUser) {
+    return NextResponse.json(
+      { error: "Tu sesión expiró. Cierra sesión e inicia sesión nuevamente." },
+      { status: 401 }
+    );
+  }
 
   const video = await prisma.video.findFirst({
     where: { id: videoId, isPublished: true },
@@ -106,6 +121,15 @@ export async function POST(req: Request) {
       return NextResponse.json(
         { error: "Ya tienes una solicitud pendiente para este video." },
         { status: 409 }
+      );
+    }
+    if (
+      error instanceof Prisma.PrismaClientKnownRequestError &&
+      error.code === "P2025"
+    ) {
+      return NextResponse.json(
+        { error: "Tu sesión expiró. Cierra sesión e inicia sesión nuevamente." },
+        { status: 401 }
       );
     }
     throw error;

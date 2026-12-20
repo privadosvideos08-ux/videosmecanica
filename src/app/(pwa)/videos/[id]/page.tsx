@@ -70,16 +70,18 @@ export default async function VideoDetailPage({
     <div className="space-y-4">
       <Link
         href="/catalogo"
-        className="inline-flex items-center gap-1.5 text-sm font-medium text-slate-600 hover:text-slate-900"
+        className="inline-flex items-center gap-2 rounded-full border border-slate-200/85 bg-white px-4 py-2 text-[13px] font-semibold text-[#0b1f3f] shadow-[0_4px_14px_rgba(15,23,42,0.05)] transition hover:border-blue-200 hover:bg-blue-50/40"
       >
-        <ArrowLeft className="h-4 w-4" />
-        Volver al catálogo
+        <ArrowLeft className="h-4 w-4 text-[#0b4bb3]" strokeWidth={2.2} />
+        <span>Volver al catálogo</span>
       </Link>
 
       <VideoDetailClient
         video={video}
         initialState={accessState}
         initialWhatsappNumber={currentUser?.whatsappNumber ?? null}
+        viewerName={session.user.name || "Usuario"}
+        viewerEmail={session.user.email || ""}
       />
     </div>
   );

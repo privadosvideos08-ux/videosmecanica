@@ -5,7 +5,18 @@
  */
 
 export function sanitizeWhatsappDigits(phone: string): string | null {
-  const digits = phone.replace(/\D/g, "");
+  let digits = phone.replace(/\D/g, "");
+
+  // Convierte formato local Ecuador (ej. 0997985449 -> 593997985449)
+  if (/^0\d{9}$/.test(digits)) {
+    digits = `593${digits.slice(1)}`;
+  }
+
+  // Corrige código de país + cero local accidental (ej. 5930997985449 -> 593997985449)
+  if (/^5930\d{9}$/.test(digits)) {
+    digits = `593${digits.slice(4)}`;
+  }
+
   // Formato internacional E.164 sin '+': entre 8 y 15 dígitos
   if (digits.length < 8 || digits.length > 15) {
     return null;

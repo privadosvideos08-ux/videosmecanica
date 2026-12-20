@@ -7,10 +7,21 @@ import { z } from "zod";
 export const whatsappNumberSchema = z
   .string()
   .trim()
-  .transform((value) => value.replace(/[\s()-]/g, ""))
+  .transform((value) => {
+    const cleaned = value.replace(/[\s()-]/g, "");
+    // Acepta formato local Ecuador (ej. 0997985449 -> +593997985449)
+    if (/^0\d{9}$/.test(cleaned)) {
+      return `+593${cleaned.slice(1)}`;
+    }
+    // Acepta código de país sin '+' (ej. 593997985449 -> +593997985449)
+    if (/^[1-9]\d{9,14}$/.test(cleaned)) {
+      return `+${cleaned}`;
+    }
+    return cleaned;
+  })
   .refine((value) => /^\+[1-9]\d{7,14}$/.test(value), {
     message:
-      "Ingresa un número válido con código de país (ejemplo: +593999999999).",
+      "Ingresa un número válido (ej: 0997985449 o +593997985449).",
   });
 
 /**

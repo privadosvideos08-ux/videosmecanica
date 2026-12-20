@@ -73,3 +73,46 @@ export async function fetchDriveVideoStream(params: {
     cache: "no-store",
   });
 }
+
+/**
+ * Obtiene los bytes de la miniatura automática generada por Google Drive para el video.
+ * Nunca devuelve el thumbnailLink ni el fileId al cliente.
+ */
+export async function fetchDriveThumbnail(
+  fileId: string
+): Promise<Response | null> {
+  const token = await getDriveAccessToken();
+
+  const metaUrl = `https://www.googleapis.com/drive/v3/files/${encodeURIComponent(
+    fileId
+  )}?fields=thumbnailLink&supportsAllDrives=true`;
+
+  const metaRes = await fetch(metaUrl, {
+    method: "GET",
+    headers: { Authorization: `Bearer ${token}` },
+    cache: "no-store",
+  });
+
+  if (!metaRes.ok) {
+    return null;
+  }
+
+  const meta = (await metaRes.json()) as { thumbnailLink?: string };
+  if (!meta.thumbnailLink) {
+    return null;
+  }
+
+  // Pedir versión un poco más nítida (ej. =s640) cuando Google Drive entrega =s220
+  const sizedUrl = meta.thumbnailLink.replace(/=s\d+$/, "=s640");
+
+  const imgRes = await fetch(sizedUrl, {
+    method: "GET",
+    cache: "no-store",
+  });
+
+  if (!imgRes.ok) {
+    return null;
+  }
+
+  return imgRes;
+}

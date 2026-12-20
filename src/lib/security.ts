@@ -1,6 +1,7 @@
 import { NextResponse } from "next/server";
 import type { Role } from "@prisma/client";
 import { auth } from "@/lib/auth";
+import { getAdminSession } from "@/lib/admin-session";
 
 export interface SessionUser {
   id: string;
@@ -13,6 +14,9 @@ export type AuthCheckResult =
   | { ok: true; user: SessionUser }
   | { ok: false; response: NextResponse };
 
+/**
+ * Sesión exclusiva de USUARIO (Google OAuth via Auth.js).
+ */
 export async function getCurrentSessionUser(): Promise<SessionUser | null> {
   const session = await auth();
   if (!session?.user?.id || !session.user.email) {
@@ -40,19 +44,27 @@ export async function requireUser(): Promise<AuthCheckResult> {
   return { ok: true, user };
 }
 
+/**
+ * Sesión exclusiva de ADMINISTRADOR (cookie independiente admin_session).
+ */
 export async function requireAdmin(): Promise<AuthCheckResult> {
-  const result = await requireUser();
-  if (!result.ok) {
-    return result;
-  }
-  if (result.user.role !== "ADMIN") {
+  const admin = await getAdminSession();
+  if (!admin) {
     return {
       ok: false,
       response: NextResponse.json(
-        { error: "Acceso denegado. Se requieren permisos de administrador." },
-        { status: 403 }
+        { error: "No autenticado como administrador." },
+        { status: 401 }
       ),
     };
   }
-  return result;
+  return {
+    ok: true,
+    user: {
+      id: admin.id,
+      email: admin.email,
+      name: admin.name,
+      role: "ADMIN",
+    },
+  };
 }

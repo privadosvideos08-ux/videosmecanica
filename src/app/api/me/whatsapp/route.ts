@@ -1,4 +1,5 @@
 import { NextResponse } from "next/server";
+import { Prisma } from "@prisma/client";
 import { z } from "zod";
 import { prisma } from "@/lib/prisma";
 import { requireUser } from "@/lib/security";
@@ -30,11 +31,24 @@ export async function PATCH(req: Request) {
     );
   }
 
-  const user = await prisma.user.update({
-    where: { id: auth.user.id },
-    data: { whatsappNumber: parsed.data.whatsappNumber },
-    select: { id: true, whatsappNumber: true },
-  });
+  try {
+    const user = await prisma.user.update({
+      where: { id: auth.user.id },
+      data: { whatsappNumber: parsed.data.whatsappNumber },
+      select: { id: true, whatsappNumber: true },
+    });
 
-  return NextResponse.json({ user });
+    return NextResponse.json({ user });
+  } catch (error) {
+    if (
+      error instanceof Prisma.PrismaClientKnownRequestError &&
+      error.code === "P2025"
+    ) {
+      return NextResponse.json(
+        { error: "Tu sesión expiró. Cierra sesión e inicia sesión nuevamente." },
+        { status: 401 }
+      );
+    }
+    throw error;
+  }
 }

@@ -1,5 +1,5 @@
 import { redirect } from "next/navigation";
-import { auth } from "@/lib/auth";
+import { getAdminSession } from "@/lib/admin-session";
 import { AdminLoginForm } from "@/components/admin/AdminLoginForm";
 
 export const dynamic = "force-dynamic";
@@ -58,8 +58,8 @@ function ClapperboardIcon() {
 }
 
 export default async function AdminLoginPage() {
-  const session = await auth();
-  if (session?.user?.id && session.user.role === "ADMIN") {
+  const adminSession = await getAdminSession();
+  if (adminSession) {
     redirect("/admin");
   }
 

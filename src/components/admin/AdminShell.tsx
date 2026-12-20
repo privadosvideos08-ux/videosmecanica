@@ -12,6 +12,7 @@ import {
   Menu,
   ShieldCheck,
   User,
+  Users,
   X,
 } from "lucide-react";
 
@@ -26,6 +27,7 @@ interface AdminShellProps {
 const NAV_ITEMS = [
   { href: "/admin", label: "Resumen", Icon: Home },
   { href: "/admin/solicitudes", label: "Solicitudes", Icon: ClipboardList },
+  { href: "/admin/usuarios", label: "Usuarios", Icon: Users },
   { href: "/admin/videos", label: "Videos", Icon: Film },
   { href: "/admin/permisos", label: "Permisos", Icon: ShieldCheck },
 ];

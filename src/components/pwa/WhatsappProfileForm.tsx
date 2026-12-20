@@ -1,7 +1,7 @@
 "use client";
 
 import { useState } from "react";
-import { AlertCircle, CheckCircle2, Save } from "lucide-react";
+import { AlertCircle, CheckCircle2, Phone, Save } from "lucide-react";
 
 export function WhatsappProfileForm({
   initialValue,
@@ -49,39 +49,46 @@ export function WhatsappProfileForm({
   }
 
   return (
-    <form onSubmit={handleSubmit} className="space-y-3">
-      <div>
-        <label
-          htmlFor="whatsapp-number"
-          className="block text-sm font-medium text-slate-800"
-        >
-          Número de WhatsApp (con código de país)
-        </label>
-        <p className="mt-0.5 text-xs text-slate-500">
-          Ejemplo: +593999999999 o +51999999999.
-        </p>
-        <input
-          id="whatsapp-number"
-          type="tel"
-          inputMode="tel"
-          required
-          value={value}
-          onChange={(e) => setValue(e.target.value)}
-          placeholder="+593999999999"
-          className="mt-2 w-full rounded-xl border border-slate-300 bg-white px-3.5 py-2.5 text-sm text-slate-900 outline-none focus:border-blue-600 focus:ring-2 focus:ring-blue-100"
-        />
+    <form onSubmit={handleSubmit} className="space-y-4">
+      <div className="flex items-start gap-3">
+        <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-[#e6f9ef] text-[#059669]">
+          <Phone className="h-5 w-5" strokeWidth={2} />
+        </span>
+        <div>
+          <label
+            htmlFor="whatsapp-number"
+            className="block text-[15px] font-bold leading-tight text-[#07152c]"
+          >
+            WhatsApp de contacto
+          </label>
+          <p className="mt-1 text-[12.5px] leading-snug text-slate-500">
+            Usado por el administrador para avisarte cuando tus videos sean
+            aprobados. Ejemplo: 0997985449 o +593997985449.
+          </p>
+        </div>
       </div>
+
+      <input
+        id="whatsapp-number"
+        type="tel"
+        inputMode="tel"
+        required
+        value={value}
+        onChange={(e) => setValue(e.target.value)}
+        placeholder="0997985449 o +593997985449"
+        className="h-12 w-full rounded-xl border border-slate-200 bg-[#f8fafc] px-4 text-[15px] font-medium text-[#07152c] outline-none transition placeholder:font-normal placeholder:text-slate-400 focus:border-[#0b5ed7] focus:bg-white focus:ring-2 focus:ring-blue-100"
+      />
 
       {message ? (
         <div
-          className={`flex items-center gap-2 rounded-xl border px-3 py-2 text-xs ${
+          className={`flex items-center gap-2 rounded-xl border px-3.5 py-2.5 text-[12.5px] font-medium ${
             message.type === "ok"
-              ? "border-emerald-200 bg-emerald-50 text-emerald-700"
+              ? "border-emerald-200 bg-[#ecfdf5] text-[#065f46]"
               : "border-rose-200 bg-rose-50 text-rose-700"
           }`}
         >
           {message.type === "ok" ? (
-            <CheckCircle2 className="h-4 w-4 shrink-0" />
+            <CheckCircle2 className="h-4 w-4 shrink-0 text-[#10b981]" />
           ) : (
             <AlertCircle className="h-4 w-4 shrink-0" />
           )}
@@ -92,10 +99,10 @@ export function WhatsappProfileForm({
       <button
         type="submit"
         disabled={saving}
-        className="flex w-full items-center justify-center gap-2 rounded-xl bg-slate-900 px-4 py-2.5 text-sm font-semibold text-white hover:bg-slate-800 disabled:opacity-60"
+        className="flex h-12 w-full items-center justify-center gap-2 rounded-2xl bg-gradient-to-r from-[#041d46] to-[#083e87] px-4 text-[14.5px] font-semibold text-white shadow-[0_8px_22px_rgba(4,29,70,0.25)] transition hover:brightness-110 disabled:opacity-60"
       >
         <Save className="h-4 w-4" />
-        {saving ? "Guardando..." : "Guardar WhatsApp"}
+        <span>{saving ? "Guardando..." : "Guardar WhatsApp"}</span>
       </button>
     </form>
   );
