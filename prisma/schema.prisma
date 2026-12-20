@@ -1,0 +1,105 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+enum Role {
+  USER
+  ADMIN
+}
+
+enum AccessRequestStatus {
+  PENDIENTE
+  APROBADA
+  RECHAZADA
+}
+
+enum VideoProvider {
+  GOOGLE_DRIVE
+}
+
+model User {
+  id             String   @id @default(uuid()) @db.Uuid
+  googleSub      String?  @unique
+  email          String   @unique
+  name           String
+  avatarUrl      String?
+  whatsappNumber String?
+  passwordHash   String?
+  role           Role     @default(USER)
+  createdAt      DateTime @default(now())
+  updatedAt      DateTime @updatedAt
+
+  accessRequests    AccessRequest[]   @relation("UserAccessRequests")
+  reviewedRequests  AccessRequest[]   @relation("AdminReviewedRequests")
+  videoPermissions  VideoPermission[] @relation("UserVideoPermissions")
+  grantedPermission VideoPermission[] @relation("AdminGrantedPermissions")
+
+  @@map("users")
+}
+
+model Video {
+  id              String        @id @default(uuid()) @db.Uuid
+  title           String
+  description     String        @default("")
+  provider        VideoProvider @default(GOOGLE_DRIVE)
+  providerVideoId String
+  thumbnailUrl    String?
+  mimeType        String        @default("video/mp4")
+  isPublished     Boolean       @default(true)
+  sortOrder       Int           @default(0)
+  createdAt       DateTime      @default(now())
+  updatedAt       DateTime      @updatedAt
+
+  accessRequests AccessRequest[]
+  permissions    VideoPermission[]
+
+  @@index([isPublished, sortOrder])
+  @@map("videos")
+}
+
+model AccessRequest {
+  id                 String              @id @default(uuid()) @db.Uuid
+  userId             String              @db.Uuid
+  videoId            String              @db.Uuid
+  status             AccessRequestStatus @default(PENDIENTE)
+  adminWaOpenedAt    DateTime?
+  approvalWaOpenedAt DateTime?
+  createdAt          DateTime            @default(now())
+  reviewedAt         DateTime?
+  reviewedById       String?             @db.Uuid
+  adminNote          String?
+
+  user       User             @relation("UserAccessRequests", fields: [userId], references: [id], onDelete: Cascade)
+  video      Video            @relation(fields: [videoId], references: [id], onDelete: Cascade)
+  reviewedBy User?            @relation("AdminReviewedRequests", fields: [reviewedById], references: [id], onDelete: SetNull)
+  permission VideoPermission?
+
+  @@index([status, createdAt])
+  @@index([userId, videoId])
+  @@map("access_requests")
+}
+
+model VideoPermission {
+  id              String    @id @default(uuid()) @db.Uuid
+  userId          String    @db.Uuid
+  videoId         String    @db.Uuid
+  accessRequestId String?   @unique @db.Uuid
+  grantedById     String?   @db.Uuid
+  isActive        Boolean   @default(true)
+  grantedAt       DateTime  @default(now())
+  revokedAt       DateTime?
+
+  user          User           @relation("UserVideoPermissions", fields: [userId], references: [id], onDelete: Cascade)
+  video         Video          @relation(fields: [videoId], references: [id], onDelete: Cascade)
+  accessRequest AccessRequest? @relation(fields: [accessRequestId], references: [id], onDelete: SetNull)
+  grantedBy     User?          @relation("AdminGrantedPermissions", fields: [grantedById], references: [id], onDelete: SetNull)
+
+  @@unique([userId, videoId])
+  @@index([videoId, isActive])
+  @@map("video_permissions")
+}
